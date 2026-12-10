@@ -40,6 +40,9 @@ jobs:
           java-version: 21
 
       - uses: android-actions/setup-android@v3
+        with:
+          # The action's default also asks for the obsolete "tools" package, which no longer exists.
+          packages: platform-tools
 
       # Optional: a fixed release key stored as repository secrets, so every new APK
       # installs as an update over the previous one (see README).
