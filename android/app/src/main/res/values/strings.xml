@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Debt to Credit</string>
+    <string name="title_activity_main">Debt to Credit</string>
+    <string name="package_name">com.debttocredit.app</string>
+    <string name="custom_url_scheme">com.debttocredit.app</string>
+</resources>

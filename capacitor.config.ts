@@ -5,7 +5,14 @@ const config: CapacitorConfig = {
   appName: 'Debt to Credit',
   webDir: 'dist',
   android: {
-    backgroundColor: '#0f1412',
+    backgroundColor: '#EDF2EF',
+  },
+  plugins: {
+    SystemBars: {
+      // Dark status-bar icons on the light paper background.
+      style: 'LIGHT',
+      initialViewportFitValueHint: 'cover',
+    },
   },
 };
 

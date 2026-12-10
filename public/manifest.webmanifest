@@ -1,0 +1,11 @@
+{
+  "name": "Debt to Credit",
+  "short_name": "Debt to Credit",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#EDF2EF",
+  "theme_color": "#EDF2EF",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

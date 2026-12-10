@@ -99,3 +99,28 @@ export function safeToSpend(
     .reduce((sum, o) => sum + o.amount, 0);
   return { payday, dueTotal, safe: balance - dueTotal };
 }
+
+/** Turn a paused payment back on. Payments missed while paused are skipped, not posted. */
+export function resumeRule(rule: RecurringRule, now: string): RecurringRule {
+  let nextDue = rule.nextDue;
+  let guard = 0;
+  while (nextDue <= now && guard++ < MAX_CATCH_UP) {
+    nextDue = nextOccurrence(nextDue, rule.frequency, rule.anchorDay);
+  }
+  return { ...rule, nextDue, active: true };
+}
+
+const PER_MONTH = { monthly: 1, weekly: 52 / 12, yearly: 1 / 12 } as const;
+
+/** Average amount per month that active recurring payments move out of and into your money. */
+export function monthlyCommitment(rules: RecurringRule[]): { outflow: number; income: number } {
+  let outflow = 0;
+  let income = 0;
+  for (const r of rules) {
+    if (!r.active) continue;
+    const perMonth = r.amount * PER_MONTH[r.frequency];
+    if (r.kind === 'income') income += perMonth;
+    else outflow += perMonth;
+  }
+  return { outflow: Math.round(outflow), income: Math.round(income) };
+}

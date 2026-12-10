@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#12312a"/>
+  <!-- Own money growing past borrowed money: a plum bar shrinking, a green bar rising -->
+  <rect x="132" y="250" width="84" height="132" rx="20" fill="#8a3a70"/>
+  <rect x="296" y="130" width="84" height="252" rx="20" fill="#3fbf8f"/>
+</svg>

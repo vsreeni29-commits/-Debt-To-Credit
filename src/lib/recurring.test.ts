@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { postDueRecurring, safeToSpend, upcomingPayments } from './recurring';
+import { monthlyCommitment, postDueRecurring, resumeRule, safeToSpend, upcomingPayments } from './recurring';
 import type { RecurringRule } from './types';
 
 function rule(partial: Partial<RecurringRule>): RecurringRule {
@@ -157,5 +157,34 @@ describe('safeToSpend', () => {
       dueTotal: 2000000,
       safe: 3000000,
     });
+  });
+});
+
+describe('resumeRule', () => {
+  test('skips the payments missed while paused instead of posting them', () => {
+    const paused = rule({ active: false, nextDue: '2026-09-05T09:00' });
+    expect(resumeRule(paused, '2026-12-10T12:00')).toMatchObject({
+      active: true,
+      nextDue: '2027-01-05T09:00',
+    });
+  });
+
+  test('keeps a future due date as it is', () => {
+    const paused = rule({ active: false, nextDue: '2026-12-15T09:00', anchorDay: 15 });
+    expect(resumeRule(paused, '2026-12-10T12:00').nextDue).toBe('2026-12-15T09:00');
+  });
+});
+
+describe('monthlyCommitment', () => {
+  test('adds up what goes out and comes in each month on autopilot', () => {
+    const rules = [
+      rule({ id: 'emi', amount: 1200000 }),
+      rule({ id: 'gym', frequency: 'weekly', amount: 30000 }), // 30000 × 52 ÷ 12 = 130000
+      rule({ id: 'insurance', frequency: 'yearly', amount: 2400000 }), // ÷ 12 = 200000
+      rule({ id: 'card', kind: 'card_payment', amount: 500000 }),
+      rule({ id: 'paused', amount: 999900, active: false }),
+      rule({ id: 'salary', kind: 'income', amount: 7500000 }),
+    ];
+    expect(monthlyCommitment(rules)).toEqual({ outflow: 2030000, income: 7500000 });
   });
 });

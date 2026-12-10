@@ -17,6 +17,15 @@ describe('filterTransactions', () => {
     expect(ids(filterTransactions(txns, EMPTY_FILTER))).toEqual(['bill', 'shoes', 'groceries', 'salary', 'refund']);
   });
 
+  test('within the same minute, the one added last comes first', () => {
+    const same: Transaction[] = [
+      { ...txns[0], id: 'first', date: '2026-12-10T10:00' },
+      { ...txns[0], id: 'second', date: '2026-12-10T10:00' },
+      { ...txns[0], id: 'third', date: '2026-12-10T10:00' },
+    ];
+    expect(ids(filterTransactions(same, EMPTY_FILTER))).toEqual(['third', 'second', 'first']);
+  });
+
   test('search matches title or note, ignoring case', () => {
     expect(ids(filterTransactions(txns, { ...EMPTY_FILTER, search: 'nike' }))).toEqual(['shoes']);
     expect(ids(filterTransactions(txns, { ...EMPTY_FILTER, search: 'SALARY' }))).toEqual(['salary']);

@@ -27,7 +27,8 @@ function touches(t: Transaction, account: Account): boolean {
 export function filterTransactions(txns: Transaction[], f: TxnFilter): Transaction[] {
   const q = f.search.trim().toLowerCase();
   return txns
-    .filter((t) => {
+    .map((t, index) => ({ t, index }))
+    .filter(({ t }) => {
       if (q && !t.title.toLowerCase().includes(q) && !(t.note ?? '').toLowerCase().includes(q)) return false;
       if (f.account !== 'all' && !touches(t, f.account)) return false;
       if (f.kind !== 'all' && t.kind !== f.kind) return false;
@@ -36,7 +37,9 @@ export function filterTransactions(txns: Transaction[], f: TxnFilter): Transacti
       if (f.to && t.date.slice(0, 10) > f.to) return false;
       return true;
     })
-    .sort((a, b) => b.date.localeCompare(a.date));
+    // Newest first; for the same minute, the one added last first.
+    .sort((a, b) => b.t.date.localeCompare(a.t.date) || b.index - a.index)
+    .map(({ t }) => t);
 }
 
 export function listTotals(txns: Transaction[]): { spent: number; received: number; cardPaid: number } {
